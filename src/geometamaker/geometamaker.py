@@ -752,13 +752,11 @@ def describe(source_dataset_path, compute_stats=False):
                     eband = existing_resource.get_band_description(band.index)
                 except IndexError:
                     continue
-                if (band.numpy_type, band.gdal_type, band.nodata) == (
-                        eband.numpy_type, eband.gdal_type, eband.nodata):
-                    resource.set_band_description(
-                        band.index,
-                        title=eband.title,
-                        description=eband.description,
-                        units=eband.units)
+                resource.set_band_description(
+                    band.index,
+                    title=eband.title,
+                    description=eband.description,
+                    units=eband.units)
         if resource_type in ('vector', 'table'):
             for field in resource._get_fields():
                 try:
