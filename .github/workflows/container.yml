@@ -2,8 +2,6 @@ name: Build containers
 
 on:
   push:
-    branches: [main]
-    tags: ['*']
   pull_request:
   workflow_dispatch:
 
@@ -13,6 +11,8 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
+  # Containers build on every branch, but are only pushed from main and tags.
+  PUSH: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
 
 jobs:
   container:
@@ -46,7 +46,7 @@ jobs:
             type=raw,value=${{ steps.version.outputs.version }},enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Log in to ghcr.io
-        if: github.event_name != 'pull_request'
+        if: env.PUSH == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -62,6 +62,13 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+      - name: Run tests in docker image
+        run: |
+          docker run --rm -v $(pwd):/src -w /src --entrypoint sh \
+            ${{ env.IMAGE }}:sha-${GITHUB_SHA::7} -c \
+            "/opt/env/bin/python -m pip install pytest && \
+             /opt/env/bin/python -m pytest -p no:cacheprovider tests"
+
       - name: Smoke-test docker image
         run: |
           docker run --rm ${{ env.IMAGE }}:sha-${GITHUB_SHA::7} --version
@@ -71,7 +78,7 @@ jobs:
             ${{ env.IMAGE }}:sha-${GITHUB_SHA::7} describe --no-write /data
 
       - name: Push docker image
-        if: github.event_name != 'pull_request'
+        if: env.PUSH == 'true'
         run: docker push --all-tags ${{ env.IMAGE }}
 
       - uses: eWaterCycle/setup-apptainer@v3
@@ -88,7 +95,7 @@ jobs:
           path: geometamaker.sif
 
       - name: Push apptainer image
-        if: github.event_name != 'pull_request'
+        if: env.PUSH == 'true'
         run: |
           echo ${{ secrets.GITHUB_TOKEN }} | apptainer registry login \
             --username ${{ github.actor }} --password-stdin oras://ghcr.io
