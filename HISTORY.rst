@@ -1,6 +1,18 @@
 Release History
 ===============
 
+Unreleased Changes
+------------------
+* Enabled the ``geometamaker`` CLI when the package itself is invoked
+  from the command-line: ``python -m geometamaker <args>``.
+  https://github.com/natcap/geometamaker/issues/152
+* When a raster band is being described, always transfer pre-existing
+  title, description, and units metadata to the new metadata resource
+  even if other band attributes like datatype or nodata values have
+  changed. This also fixes a bug where a `nan` nodata value was unintentionally
+  preventing this metadata transfer.
+  https://github.com/natcap/geometamaker/issues/154
+
 0.4.0 (2026-09-04)
 ------------------
 * Updated the data model for keywords. The ``keyword`` attribute

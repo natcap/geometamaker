@@ -830,7 +830,7 @@ class GeometamakerTests(unittest.TestCase):
         new_resource = geometamaker.describe(datasource_path)
 
         band1 = new_resource.get_band_description(1)
-        self.assertEqual(band1.title, '')
+        self.assertEqual(band1.title, band_name)
         self.assertEqual(band1.numpy_type, 'float32')
         band2 = new_resource.get_band_description(2)
         self.assertEqual(band2.title, '')
