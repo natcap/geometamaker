@@ -1,6 +1,14 @@
 Release History
 ===============
 
+Unreleased Changes
+------------------
+* Added a ``Dockerfile`` and a GitHub Actions workflow that builds
+  Docker and Apptainer containers for ``geometamaker``. Containers are
+  published to the GitHub container registry for pushes to ``main`` and
+  for tags.
+  https://github.com/natcap/geometamaker/issues/133
+
 0.4.1 (2026-12-07)
 ------------------
 * Enabled the ``geometamaker`` CLI when the package itself is invoked
@@ -12,11 +20,6 @@ Release History
   changed. This also fixes a bug where a `nan` nodata value was unintentionally
   preventing this metadata transfer.
   https://github.com/natcap/geometamaker/issues/154
-* Added a ``Dockerfile`` and a GitHub Actions workflow that builds
-  Docker and Apptainer containers for ``geometamaker``. Containers are
-  published to the GitHub container registry for pushes to ``main`` and
-  for tags.
-  https://github.com/natcap/geometamaker/issues/133
 
 0.4.0 (2026-09-04)
 ------------------
