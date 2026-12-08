@@ -1,7 +1,7 @@
 Release History
 ===============
 
-Unreleased Changes
+0.4.1 (2026-12-07)
 ------------------
 * Enabled the ``geometamaker`` CLI when the package itself is invoked
   from the command-line: ``python -m geometamaker <args>``.
