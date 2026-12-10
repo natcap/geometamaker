@@ -73,9 +73,11 @@ jobs:
         run: |
           docker run --rm ${{ env.IMAGE }}:sha-${GITHUB_SHA::7} --version
           # describe rewrites metadata files in place, so use a copy.
-          cp -r tests/data $RUNNER_TEMP/data
-          docker run --rm -v $RUNNER_TEMP/data:/data \
-            ${{ env.IMAGE }}:sha-${GITHUB_SHA::7} describe --no-write /data
+          RUNNER_DATA_DIR=$RUNNER_TEMP/data
+          mkdir -p $RUNNER_DATA_DIR
+          cp tests/data/0.3.3/vector.geojson $RUNNER_DATA_DIR
+          docker run --rm -v $RUNNER_DATA_DIR:/data \
+            ${{ env.IMAGE }}:sha-${GITHUB_SHA::7} describe --no-write /data/vector.geojson
 
       - name: Push docker image
         if: env.PUSH == 'true'
