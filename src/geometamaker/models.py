@@ -315,6 +315,20 @@ class RasterAttributeTable(Parent):
     rows: list[dict]
     """A list of dicts representing rows in the raster attribute table."""
 
+    def to_dataframe(self):
+        """Convert the raster attribute table to a pandas DataFrame.
+
+        Returns:
+            pandas.DataFrame: A DataFrame with one row per raster attribute
+            table row. Columns follow the order of ``columns`` and their
+            dtypes are inferred by pandas.
+
+        """
+        import pandas
+
+        return pandas.DataFrame(
+            self.rows, columns=[column.name for column in self.columns])
+
     @classmethod
     def from_gdal(cls, rat):
         """Create a RasterAttributeTable from a GDAL RAT object."""

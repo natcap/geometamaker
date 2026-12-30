@@ -283,6 +283,52 @@ class ResourceAttributeTests(unittest.TestCase):
         resource_dict = resource._dump_for_write()
 
 
+class RasterAttributeTableTests(unittest.TestCase):
+    """Tests for RasterAttributeTable."""
+
+    def test_to_dataframe(self):
+        """Test converting a raster attribute table to a DataFrame."""
+        import geometamaker
+
+        table = geometamaker.models.RasterAttributeTable(
+            table_type='Thematic',
+            columns=[
+                geometamaker.models.RATColumnDefn(
+                    name='Value', type='Integer', usage='MinMax'),
+                geometamaker.models.RATColumnDefn(
+                    name='Name', type='String', usage='Name'),
+                geometamaker.models.RATColumnDefn(
+                    name='Area', type='Real', usage='Generic'),
+            ],
+            # Row keys are in a different order than the column definitions.
+            rows=[
+                {'Name': 'forest', 'Area': 1.5, 'Value': 1},
+                {'Name': 'water', 'Area': 2.25, 'Value': 2},
+            ])
+
+        dataframe = table.to_dataframe()
+        self.assertEqual(list(dataframe.columns), ['Value', 'Name', 'Area'])
+        self.assertEqual(dataframe['Value'].tolist(), [1, 2])
+        self.assertEqual(dataframe['Name'].tolist(), ['forest', 'water'])
+        self.assertEqual(dataframe['Area'].tolist(), [1.5, 2.25])
+
+    def test_to_dataframe_empty(self):
+        """Test converting an empty raster attribute table to a DataFrame."""
+        import geometamaker
+
+        table = geometamaker.models.RasterAttributeTable(
+            table_type='Athematic',
+            columns=[
+                geometamaker.models.RATColumnDefn(
+                    name='Value', type='Integer', usage='MinMax'),
+            ],
+            rows=[])
+
+        dataframe = table.to_dataframe()
+        self.assertTrue(dataframe.empty)
+        self.assertEqual(list(dataframe.columns), ['Value'])
+
+
 class GeometamakerTests(unittest.TestCase):
     """Tests for geometamaker.geometamaker."""
 
@@ -674,6 +720,15 @@ class GeometamakerTests(unittest.TestCase):
             self.assertEqual(table.columns[2].type, 'Integer')
         else:
             self.assertEqual(table.columns[2].type, 'Boolean')
+
+        dataframe = table.to_dataframe()
+        self.assertEqual(
+            list(dataframe.columns), [value_name, count_name, bool_name])
+        self.assertEqual(len(dataframe), len(values))
+        self.assertEqual(
+            dataframe[value_name].tolist(), [int(v) for v in values])
+        self.assertEqual(
+            dataframe[count_name].tolist(), [int(c) for c in counts])
 
     def test_describe_raster_with_dbf_rat(self):
         """Test raster attribute table can be constructed from vat.dbf."""
