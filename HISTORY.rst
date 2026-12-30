@@ -3,6 +3,9 @@ Release History
 
 Unreleased Changes
 ------------------
+* Added a ``to_dataframe()`` method to ``RasterAttributeTable`` to convert
+  raster attribute table metadata to a ``pandas.DataFrame``.
+  https://github.com/natcap/geometamaker/issues/139
 * Added a ``Dockerfile`` and a GitHub Actions workflow that builds
   Docker and Apptainer containers for ``geometamaker``. Containers are
   published to the GitHub container registry for pushes to ``main`` and
